@@ -131,7 +131,7 @@ func (g *ScriptCleanerService) SanitizeScript(script string, regexes []RegexConf
 			line = strings.TrimSpace(line)
 
 			if line != "" {
-				b.WriteString(fmt.Sprintf("%s%s", line, "\n"))
+				fmt.Fprintf(&b, "%s%s", line, "\n")
 			}
 		}
 	}
