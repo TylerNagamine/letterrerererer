@@ -1,16 +1,5 @@
-import { Component, createMemo, createResource } from "solid-js";
+import { Component, Show, createSignal } from "solid-js";
 import { Clipboard } from "@wailsio/runtime";
-
-async function cleanScript(input: {
-  input: string;
-  regexp: RegExp[];
-}): Promise<string> {
-  let output = input.input;
-  for (const reg of input.regexp) {
-    output = output.replaceAll(reg, "");
-  }
-  return output;
-}
 
 export type ScriptCleanerProps = {
   class?: string;
@@ -18,16 +7,25 @@ export type ScriptCleanerProps = {
 };
 
 export const ScriptCleaner: Component<ScriptCleanerProps> = (props) => {
+  const [copied, setCopied] = createSignal(false);
+
+  const handleCopy = () => {
+    Clipboard.SetText(props.inputScript);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <pre class={`output ${props.class}`}>
-      {props.inputScript}
-      <button
-        class="copy"
-        type="button"
-        onClick={() => Clipboard.SetText(props.inputScript)}
-      >
-        Copy
-      </button>
-    </pre>
+    <>
+      <pre class={`output ${props.class}`}>
+        {props.inputScript}
+        <button class="copy" type="button" onClick={handleCopy}>
+          Copy
+        </button>
+      </pre>
+      <Show when={copied()}>
+        <div class="toast">Copied!</div>
+      </Show>
+    </>
   );
 };

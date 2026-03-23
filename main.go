@@ -2,7 +2,6 @@ package main
 
 import (
 	"embed"
-	_ "embed"
 	"log"
 	"log/slog"
 	"runtime"
@@ -42,8 +41,8 @@ func main() {
 	// 'Bind' is a list of Go struct instances. The frontend has access to the methods of these instances.
 	// 'Mac' options tailor the application when running an macOS.
 	app := application.New(application.Options{
-		Name:        "letterrer",
-		Description: "A demo of using raw HTML & CSS",
+		Name:        "Kurina",
+		Description: "Remove unwanted text from lettering scripts",
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
@@ -87,7 +86,7 @@ func main() {
 	// 'BackgroundColour' is the background colour of the window.
 	// 'URL' is the URL that will be loaded into the webview.
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "Window 1",
+		Title: "Kurina",
 		Mac: application.MacWindow{
 			// InvisibleTitleBarHeight: 50,
 			Backdrop: application.MacBackdropTranslucent,

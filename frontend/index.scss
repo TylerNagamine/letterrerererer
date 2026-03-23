@@ -52,6 +52,19 @@ pre {
     }
 }
 
+button {
+    transition: filter 0.1s ease, transform 0.1s ease;
+
+    &:hover {
+        filter: brightness(1.15);
+    }
+
+    &:active {
+        filter: brightness(0.9);
+        transform: scale(0.97);
+    }
+}
+
 textarea {
     resize: none;
     margin: 0;
@@ -64,4 +77,28 @@ textarea {
 .filters {
     max-height: 30%;
     overflow: auto;
+}
+
+.toast {
+    position: fixed;
+    bottom: 5rem;
+    right: 24px;
+    background: #3a9e5f;
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    pointer-events: none;
+    animation: toast-in 0.15s ease;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
