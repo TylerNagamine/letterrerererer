@@ -45,8 +45,8 @@ func (g *ScriptCleanerService) LoadRegexes() ([]RegexConfig, error) {
 	return config.Regexes, nil
 }
 
-func (g *ScriptCleanerService) OpenFileDialong() (string, error) {
-	path, err := g.app.Dialog.OpenFile().
+func OpenFileDialogRaw(app *application.App) (string, error) {
+	path, err := app.Dialog.OpenFile().
 		SetTitle("Pick a Script").
 		AddFilter("Text Files", "*.txt").
 		PromptForSingleSelection()
@@ -57,6 +57,10 @@ func (g *ScriptCleanerService) OpenFileDialong() (string, error) {
 	return path, nil
 }
 
+func (g *ScriptCleanerService) OpenFileDialong() (string, error) {
+	return OpenFileDialogRaw(g.app)
+}
+
 func (g *ScriptCleanerService) LoadScript(path string) (string, error) {
 	// _, err := os.Stat(path)
 	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
@@ -64,13 +68,11 @@ func (g *ScriptCleanerService) LoadScript(path string) (string, error) {
 	}
 
 	content, err := os.ReadFile(path)
-
 	if err != nil {
 		return "", err
 	}
 
 	return string(content), nil
-
 }
 
 func (g *ScriptCleanerService) SanitizeScript(script string, regexes []RegexConfig) string {
@@ -92,7 +94,7 @@ func (g *ScriptCleanerService) SanitizeScript(script string, regexes []RegexConf
 	}
 
 	for scanner.Scan() {
-		line := scanner.Text()
+		line := strings.TrimSpace(scanner.Text())
 
 		include := true
 		for _, r := range regexObjects {

@@ -3,9 +3,13 @@ import {
   createMemo,
   createResource,
   createSignal,
+  onCleanup,
+  onMount,
   For,
 } from "solid-js";
+import { createStore } from "solid-js/store";
 import { makePersisted } from "@solid-primitives/storage";
+import { Events } from "@wailsio/runtime";
 
 import { ScriptCleaner } from "./scriptCleaner";
 import {
@@ -15,7 +19,6 @@ import {
   SanitizeScript,
 } from "../../bindings/changeme/scriptcleanerservice";
 import { RegexConfig } from "../../bindings/changeme";
-import { createStore } from "solid-js/store";
 
 type WrapperObject = {
   script: string;
@@ -26,9 +29,27 @@ async function wrapper(obj: WrapperObject): Promise<string> {
 }
 
 export const App = () => {
-  const [regex] = createResource(LoadRegexes);
-  const [path, setPath] = createSignal<string | undefined>(undefined);
-  const [script] = createResource(path, LoadScript);
+  const [regex, { refetch }] = createResource(LoadRegexes);
+
+  // const [path, setPath] = createSignal<string | undefined>(undefined);
+  // const [script, { refetch: refetchText }] = createResource(path, LoadScript);
+  const [inputScript, setInputScript] = createSignal("");
+  const selectFile = async () => {
+    const newPath = await OpenFileDialong();
+
+    setInputScript((await LoadScript(newPath)) || "");
+  };
+
+  onMount(() => {
+    const off = Events.On("ReloadConfiguration", refetch);
+    const off2 = Events.On("OpenFileDialog", selectFile);
+
+    onCleanup(() => {
+      off();
+      off2();
+    });
+  });
+
   const [selectedRegexes, setSelectedRegexes] = makePersisted(
     createStore<Record<string, boolean>>({}),
     {
@@ -36,10 +57,6 @@ export const App = () => {
       storage: localStorage,
     },
   );
-  const [inputScript, setInputScript] = createSignal("");
-  createEffect(() => {
-    setInputScript(script() || "");
-  });
 
   const input = createMemo(() => {
     const filteredRegexes = (regex() || []).filter(
@@ -57,17 +74,7 @@ export const App = () => {
   return (
     <div class="fill flex row">
       <div class="flex column split">
-        <button
-          onClick={async () => {
-            const path = await OpenFileDialong();
-
-            if (path) {
-              setPath(path);
-            }
-          }}
-        >
-          Load File
-        </button>
+        <button onClick={selectFile}>Load File</button>
         <div class="filters">
           <For each={regex()}>
             {(item, idx) => {

@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"log"
 	"log/slog"
+	"runtime"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -55,6 +56,26 @@ func main() {
 		app: app,
 	}))
 
+	menu := app.NewMenu()
+	if runtime.GOOS == "darwin" {
+		menu.AddRole(application.AppMenu) // macOS only
+	}
+
+	// fileMenu := menu.AddRole(application.FileMenu)
+	fileMenu := menu.AddSubmenu("Why")
+	fileMenu.Add("Load Script").SetAccelerator("CmdOrCtrl+O").OnClick(func(ctx *application.Context) {
+		app.Event.Emit("OpenFileDialog")
+	})
+	fileMenu.Add("Reload Configuration").SetAccelerator("CmdOrCtrl+R").OnClick(func(ctx *application.Context) {
+		app.Event.Emit("ReloadConfiguration")
+	})
+
+	menu.AddRole(application.EditMenu)
+	menu.AddRole(application.WindowMenu)
+	menu.AddRole(application.HelpMenu)
+
+	app.Menu.Set(menu)
+
 	// Create a new window with the necessary options.
 	// 'Title' is the title of the window.
 	// 'Mac' options tailor the window when running on macOS.
@@ -67,10 +88,11 @@ func main() {
 			Backdrop: application.MacBackdropTranslucent,
 			TitleBar: application.MacTitleBarDefault,
 		},
-		MinWidth:         800,
-		MinHeight:        600,
-		BackgroundColour: application.NewRGB(27, 38, 54),
-		URL:              "/",
+		MinWidth:           800,
+		MinHeight:          600,
+		BackgroundColour:   application.NewRGB(27, 38, 54),
+		URL:                "/",
+		UseApplicationMenu: true,
 	})
 
 	// Create a goroutine that emits an event containing the current time every second.
