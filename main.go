@@ -56,19 +56,24 @@ func main() {
 		app: app,
 	}))
 
-	menu := app.NewMenu()
+	menu := app.Menu.New()
 	if runtime.GOOS == "darwin" {
 		menu.AddRole(application.AppMenu) // macOS only
 	}
 
 	// fileMenu := menu.AddRole(application.FileMenu)
-	fileMenu := menu.AddSubmenu("Why")
+	fileMenu := menu.AddSubmenu("File")
 	fileMenu.Add("Load Script").SetAccelerator("CmdOrCtrl+O").OnClick(func(ctx *application.Context) {
 		app.Event.Emit("OpenFileDialog")
 	})
 	fileMenu.Add("Reload Configuration").SetAccelerator("CmdOrCtrl+R").OnClick(func(ctx *application.Context) {
 		app.Event.Emit("ReloadConfiguration")
 	})
+
+	if runtime.GOOS != "darwin" {
+		fileMenu.AddSeparator()
+		fileMenu.AddRole(application.Quit)
+	}
 
 	menu.AddRole(application.EditMenu)
 	menu.AddRole(application.WindowMenu)
