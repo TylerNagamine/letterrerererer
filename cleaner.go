@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -28,17 +29,37 @@ type Config struct {
 
 func (g *ScriptCleanerService) LoadRegexes() ([]RegexConfig, error) {
 	path := os.Getenv("JSON_PATH")
+	if path == "" {
+		cwd, err := os.Getwd()
+		if err != nil {
+			return []RegexConfig{}, err
+		}
+		path = filepath.Join(cwd, "config.json")
+	}
 
 	file, err := os.Open(path)
 	if err != nil {
-		return []RegexConfig{}, err
+		if !errors.Is(err, os.ErrNotExist) {
+			return []RegexConfig{}, err
+		}
+		defaults := Config{Regexes: []RegexConfig{
+			{Name: "Before Semicolon", Regex: "(?i).*:", RemoveLine: false},
+			{Name: "After Semicolon", Regex: "(?i):.*", RemoveLine: false},
+			{Name: "Line Starting w/ Numbers", Regex: "^[0-9]+", RemoveLine: true},
+		}}
+		data, marshalErr := json.MarshalIndent(defaults, "", "  ")
+		if marshalErr != nil {
+			return []RegexConfig{}, marshalErr
+		}
+		if writeErr := os.WriteFile(path, data, 0644); writeErr != nil {
+			return []RegexConfig{}, writeErr
+		}
+		return defaults.Regexes, nil
 	}
 	defer file.Close()
 
-	decoder := json.NewDecoder(file)
 	var config Config
-	err = decoder.Decode(&config)
-	if err != nil {
+	if err = json.NewDecoder(file).Decode(&config); err != nil {
 		return []RegexConfig{}, err
 	}
 
